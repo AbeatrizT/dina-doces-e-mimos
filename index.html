@@ -214,6 +214,27 @@ hr{border:none;border-top:2px dashed var(--borda);margin:16px 0}
   #tela-receber .pote-ic{width:40px;height:40px;font-size:1.4rem}
   #tela-receber .pote .valor-grande{font-size:1.45rem}
 }
+/* Cópia e ajustes: tudo numa tela */
+#tela-ajustes .titulo-tela{margin:2px 0 10px} #tela-ajustes .titulo-tela h1{font-size:1.55rem;margin:0}
+#tela-ajustes .ajustes{align-items:start;gap:14px}
+#tela-ajustes .coluna{display:flex;flex-direction:column;gap:14px}
+#tela-ajustes .card{padding:14px 20px;margin:0}
+#tela-ajustes .card h2{font-size:1.2rem;margin:0 0 8px}
+#tela-ajustes .card p{margin:0 0 8px;font-size:.98rem}
+#tela-ajustes .aviso{padding:8px 12px;margin:6px 0;font-size:.95rem}
+#tela-ajustes .acoes{margin-top:8px}
+#tela-ajustes .btn{padding:10px 16px;font-size:1rem;border-radius:14px}
+#tela-ajustes .pequenos{gap:14px;grid-template-columns:1fr 1fr}
+@media (max-width:1100px){ #tela-ajustes .pequenos{grid-template-columns:1fr} }
+#tela-ajustes .pequenos .card{display:flex;flex-direction:column}
+#tela-ajustes .pequenos .acoes{margin-top:auto}
+#tela-ajustes .campos2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+#tela-ajustes .campo{margin-bottom:10px}
+#tela-ajustes label{margin-bottom:4px;font-size:.96rem}
+#tela-ajustes input{padding:9px 12px;font-size:1.02rem;border-radius:12px}
+#tela-ajustes .dinheiro input{padding-left:42px}
+#tela-ajustes #cardInstalar hr{margin:10px 0}
+@media (max-width:760px){ #tela-ajustes .campos2{grid-template-columns:1fr} }
 .meta-linha{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
 /* Início mais compacto (mesma estrutura), para caber na tela do notebook sem rolar */
 #tela-inicio .card{padding:16px 20px;margin-bottom:12px}
@@ -414,6 +435,9 @@ details.mais[open]{padding-bottom:16px}
 .janela{position:fixed;inset:0;background:rgba(61,31,39,.5);display:flex;align-items:flex-start;justify-content:center;padding:30px 12px;z-index:100;overflow:auto}
 .janela[hidden]{display:none}
 .janela .caixa{background:#fff;border-radius:22px;max-width:560px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+#barraAtualizar{position:fixed;right:20px;bottom:20px;z-index:210;display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--verde);border-radius:18px;padding:12px 14px 12px 18px;box-shadow:0 10px 30px rgba(0,0,0,.18);max-width:min(92vw,460px);font-size:1rem}
+#barraAtualizar .btn{white-space:nowrap}
+@media (max-width:760px){ #barraAtualizar{left:10px;right:10px;bottom:96px;max-width:none} }
 #avisos{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:200;display:flex;flex-direction:column;gap:8px;width:min(92vw,520px)}
 .toast{background:var(--vinho-esc);color:#fff;padding:16px 20px;border-radius:16px;font-size:1.05rem;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.25);animation:surge .2s}
 .toast.ok{background:var(--verde)}.toast.erro{background:var(--vermelho)}
@@ -664,44 +688,42 @@ details.mais[open]{padding-bottom:16px}
 <!-- ======================== CÓPIA DE SEGURANÇA E AJUSTES ======================== -->
 <section class="tela" id="tela-ajustes">
   <div class="titulo-tela"><div><h1>Cópia de segurança e ajustes</h1></div></div>
-  <div class="grade g2">
-    <div class="card" style="border:2px solid var(--rosa)">
-      <h2>💾 Cópia de segurança</h2>
-      <p>Seus dados ficam guardados <b>neste navegador</b>. Se o computador ou celular estragar, ou o navegador for limpo, eles se perdem.</p>
-      <p><b>Por isso, guarde uma cópia toda semana</b>: ela vira um arquivo que você pode mandar para o seu WhatsApp ou e-mail.</p>
-      <div id="infoCopia"></div>
-      <div class="acoes"><button type="button" class="btn btn-vinho btn-grande" data-acao="exportar">⬇ Guardar cópia agora</button></div>
-      <hr>
-      <h3>Recuperar uma cópia</h3>
-      <p class="pequeno">Use se trocar de aparelho ou perder os dados. Escolha o arquivo que você guardou (começa com <i>copia_dina_</i>).</p>
-      <button type="button" class="btn btn-claro" data-acao="importar">⬆ Recuperar de um arquivo</button>
-      <input type="file" id="arquivoCopia" accept=".json,application/json" hidden>
-      <div id="cardInstalar"></div>
+  <div class="grade g2 ajustes">
+    <div class="coluna">
+      <div class="card" style="border:2px solid var(--rosa)">
+        <h2>💾 Cópia de segurança</h2>
+        <p>Seus dados ficam guardados <b>neste aparelho</b>. Se ele estragar ou o navegador for limpo, eles se perdem. <b>Guarde uma cópia toda semana</b> e mande o arquivo para o seu WhatsApp ou e-mail.</p>
+        <div id="infoCopia"></div>
+        <div class="acoes"><button type="button" class="btn btn-vinho" data-acao="exportar">⬇ Guardar cópia agora</button><button type="button" class="btn btn-claro" data-acao="importar">⬆ Recuperar de um arquivo</button></div>
+        <p class="pequeno cinza" style="margin:6px 0 0">Recuperar: use se trocar de aparelho ou perder os dados (o arquivo começa com <i>copia_dina_</i>).</p>
+        <input type="file" id="arquivoCopia" accept=".json,application/json" hidden>
+        <div id="cardInstalar"></div>
+      </div>
+      <div class="grade g2 pequenos">
+        <div class="card">
+          <h2>Exemplo pronto</h2>
+          <p>Coloca doces e peças de exemplo, com o selo <span class="selo ex">EXEMPLO</span>, para ver como funciona.</p>
+          <div class="acoes"><button type="button" class="btn btn-claro" data-acao="exemplo">Ver o exemplo</button><button type="button" class="btn btn-perigo" data-acao="tirar-exemplo">Tirar</button></div>
+        </div>
+        <div class="card">
+          <h2>Começar do zero</h2>
+          <p>Apaga tudo deste aparelho. Antes, o programa oferece guardar uma cópia.</p>
+          <div class="acoes"><button type="button" class="btn btn-perigo" data-acao="apagar-tudo">Apagar tudo</button></div>
+        </div>
+      </div>
     </div>
     <div class="card">
       <h2>⚙ Meus dados</h2>
-      <div class="campo"><label for="aNome">Seu nome</label><input id="aNome" data-cfg="name"></div>
-      <div class="campo"><label for="aMarca">Nome que aparece na logo</label><input id="aMarca" data-cfg="brand"></div>
-      <div class="campo"><label for="aFrase">Frase embaixo do nome</label><input id="aFrase" data-cfg="slogan" maxlength="40" placeholder="Doces & Mimos"></div>
-      <div class="campo"><label for="aFone">Telefone / WhatsApp (sai na tabela de preços)</label><input id="aFone" data-cfg="phone" inputmode="tel"></div>
-      <div class="linha">
+      <div class="campos2">
+        <div class="campo"><label for="aNome">Seu nome</label><input id="aNome" data-cfg="name"></div>
+        <div class="campo"><label for="aMarca">Nome que aparece na logo</label><input id="aMarca" data-cfg="brand"></div>
+        <div class="campo"><label for="aFrase">Frase embaixo do nome</label><input id="aFrase" data-cfg="slogan" maxlength="40" placeholder="Doces & Mimos"></div>
+        <div class="campo"><label for="aFone">Telefone (sai na tabela de preços)</label><input id="aFone" data-cfg="phone" inputmode="tel"></div>
         <div class="campo"><label for="aHora">Valor da sua hora</label><div class="dinheiro"><span>R$</span><input id="aHora" data-cfg="hourRate" inputmode="decimal"></div></div>
         <div class="campo"><label for="aTaxa">Taxa da maquininha (%)</label><input id="aTaxa" data-cfg="cardFee" inputmode="decimal"></div>
+        <div class="campo" style="grid-column:1/-1"><label for="aMeta">Meta de renda extra por mês</label><div class="dinheiro"><span>R$</span><input id="aMeta" data-cfg="goal" inputmode="decimal"></div></div>
       </div>
-      <div class="campo"><label for="aMeta">Meta de renda extra por mês</label><div class="dinheiro"><span>R$</span><input id="aMeta" data-cfg="goal" inputmode="decimal"></div></div>
-      <p class="dica">As mudanças são salvas sozinhas.</p>
-    </div>
-  </div>
-  <div class="grade g2">
-    <div class="card">
-      <h2>Exemplo pronto</h2>
-      <p>Coloca alguns doces de exemplo (panetone, ovo de Páscoa, brigadeiro) para você ver como funciona. Eles aparecem com o selo <span class="selo ex">EXEMPLO</span>.</p>
-      <div class="acoes"><button type="button" class="btn btn-claro" data-acao="exemplo">Ver o exemplo</button><button type="button" class="btn btn-perigo" data-acao="tirar-exemplo">Tirar o exemplo</button></div>
-    </div>
-    <div class="card">
-      <h2>Começar do zero</h2>
-      <p>Apaga tudo o que está neste aparelho. Antes, o programa oferece guardar uma cópia.</p>
-      <button type="button" class="btn btn-perigo" data-acao="apagar-tudo">Apagar tudo</button>
+      <p class="dica" style="margin:0">As mudanças são salvas sozinhas.</p>
     </div>
   </div>
 </section>
@@ -709,6 +731,7 @@ details.mais[open]{padding-bottom:16px}
 
 <div class="janela" id="janela" hidden><div class="caixa" id="janelaCaixa"></div></div>
 <div id="avisos"></div>
+<div id="barraAtualizar" hidden></div>
 <div id="areaImpressao"></div>
 
 <script>/* jsPDF 2.x (MIT) — biblioteca para gerar PDF, embutida para funcionar sem internet */
@@ -1388,6 +1411,7 @@ function mudarMes(k,d){ let [a,m]=k.split('-').map(Number); m+=d; if(m<1){m=12;a
    ===================================================================== */
 let telaAtual='inicio';
 function ir(t){
+  if(window.buscarAtualizacao) window.buscarAtualizacao();   // ao trocar de tela, vê se há versão nova
   telaAtual=t;
   $$('.tela').forEach(s=>s.classList.toggle('ativa', s.id==='tela-'+t));
   const menu = t==='editor' ? 'produtos' : t;
@@ -2717,9 +2741,8 @@ window.addEventListener('storage',e=>{ if(e.key===CHAVE && e.newValue){ try{ con
 let pedidoInstalar=null, novaVersao=null;
 const instalado=()=>matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
 function mostrarInstalar(){
-  if(novaVersao){ mostrarAtualizacao(); }
   const pode=!!pedidoInstalar && !instalado();
-  const a=$('#avisoInstalar'); if(a && !novaVersao) a.innerHTML = pode ? `<div class="aviso rosa"><span>💻 <b>Coloque o programa no computador</b>, com ícone próprio. Depois é só abrir pelo ícone, mesmo sem internet.</span><button type="button" class="btn btn-vinho" data-acao="instalar">Instalar</button></div>` : '';
+  const a=$('#avisoInstalar'); if(a) a.innerHTML = pode ? `<div class="aviso rosa"><span>💻 <b>Coloque o programa no computador</b>, com ícone próprio. Depois é só abrir pelo ícone, mesmo sem internet.</span><button type="button" class="btn btn-vinho" data-acao="instalar">Instalar</button></div>` : '';
   const c=$('#cardInstalar'); if(c) c.innerHTML = pode ? `<hr><h3>💻 Instalar no aparelho</h3><p class="pequeno">Cria o ícone do programa na área de trabalho. Os dados continuam os mesmos.</p><button type="button" class="btn btn-claro" data-acao="instalar">Instalar o programa</button>`
     : instalado() ? `<hr><p class="pequeno verde"><b>✓ O programa está instalado neste aparelho.</b></p>` : '';
 }
@@ -2728,9 +2751,11 @@ async function instalar(){
   pedidoInstalar.prompt(); const r=await pedidoInstalar.userChoice; pedidoInstalar=null; mostrarInstalar();
   if(r && r.outcome==='accepted') aviso('Pronto! O ícone da Dina foi criado. 💗','ok');
 }
+/* Aviso de versão nova: aparece em QUALQUER tela, no canto de baixo */
 function mostrarAtualizacao(){
-  const a=$('#avisoInstalar'); if(!a || !novaVersao) return;
-  a.innerHTML=`<div class="aviso verde"><span>✨ <b>Tem uma versão nova do programa.</b> Seus dados continuam iguais.</span><button type="button" class="btn btn-vinho" data-acao="atualizar-app">Atualizar agora</button></div>`;
+  const b=$('#barraAtualizar'); if(!b || !novaVersao) return;
+  b.innerHTML=`<span>✨ <b>Tem uma versão nova do programa.</b><br><span class="pequeno cinza">Seus dados continuam iguais.</span></span><button type="button" class="btn btn-verde" data-acao="atualizar-app">Atualizar agora</button>`;
+  b.hidden=false;
 }
 ACOES['instalar']=instalar;
 ACOES['mais-avisos']=()=>{ verTodosAvisos=!verTodosAvisos; telaInicio(); };
@@ -2747,8 +2772,9 @@ if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){
     if(reg.waiting) ver(reg.waiting);
     reg.addEventListener('updatefound',()=>{ const w=reg.installing; w && w.addEventListener('statechange',()=>{ if(w.state==='installed') ver(w); }); });
     /* procura versão nova: de hora em hora e sempre que a Dina volta para a janela do programa (no máximo 1 vez a cada 2 min) */
-    let ultimaBusca=Date.now();
-    const buscar=()=>{ if(!navigator.onLine || Date.now()-ultimaBusca<2*60*1000) return; ultimaBusca=Date.now(); reg.update().catch(()=>{}); };
+    let ultimaBusca=0;
+    window.buscarAtualizacao=()=>buscar();
+    const buscar=()=>{ if(novaVersao || !navigator.onLine || Date.now()-ultimaBusca<45*1000) return; ultimaBusca=Date.now(); reg.update().catch(()=>{}); };
     setInterval(()=>{ ultimaBusca=0; buscar(); }, 60*60*1000);
     document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') buscar(); });
     window.addEventListener('focus',buscar);
