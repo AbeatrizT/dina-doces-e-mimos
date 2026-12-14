@@ -155,6 +155,40 @@ hr{border:none;border-top:2px dashed var(--borda);margin:16px 0}
   #tela-compras #cFormPeca>.aviso{display:none}
   #tela-compras .como-funciona img{width:110px !important}
 }
+/* Vendas: formulário de anotar venda mais compacto */
+#tela-vendas .titulo-tela{margin:2px 0 10px} #tela-vendas .titulo-tela h1{font-size:1.55rem;margin:0} #tela-vendas .titulo-tela p{font-size:1rem}
+#tela-vendas .card{padding:16px 20px;margin-bottom:14px}
+#tela-vendas .passo{margin-bottom:8px;gap:10px} #tela-vendas .passo .num{width:32px;height:32px;font-size:1rem} #tela-vendas .passo h2{font-size:1.15rem}
+#tela-vendas hr{margin:12px 0}
+#tela-vendas #vDetalhes .campo{margin-bottom:10px}
+#tela-vendas #vDetalhes label{margin-bottom:4px;font-size:.96rem}
+#tela-vendas #vDetalhes input,#tela-vendas #vDetalhes select{padding:8px 12px;font-size:1.02rem;border-radius:12px}
+#tela-vendas #vDetalhes .dinheiro input{padding-left:42px}
+#tela-vendas #vDetalhes .dica{font-size:.85rem;margin-top:2px}
+#tela-vendas .contador{gap:8px} #tela-vendas .contador button{width:42px;height:42px;font-size:1.5rem;border-radius:12px}
+#tela-vendas .contador input{width:70px;font-size:1.25rem;padding:6px}
+#tela-vendas #vDetalhes>.linha:first-of-type{max-width:640px}
+#tela-vendas #vDetalhes .card{padding:12px 16px !important;margin-bottom:12px}
+#tela-vendas #vDetalhes .card h3{font-size:1.05rem;margin-bottom:8px !important}
+#tela-vendas .chips-cat .chip{flex-direction:row;min-width:0;padding:6px 10px !important;font-size:.92rem;gap:6px}
+#tela-vendas .chips-cat .chip svg{width:22px;height:22px}
+#tela-vendas #vDetalhes .chips{gap:8px;margin-bottom:10px !important}
+#tela-vendas #vDetalhes .chips .chip{padding:8px 14px;font-size:.98rem;flex-direction:row;min-width:0}
+#tela-vendas #vDetalhes .aviso{padding:8px 12px;margin:6px 0 10px;font-size:.95rem}
+#tela-vendas #vDetalhes .btn-pequeno{padding:6px 10px}
+#tela-vendas .total-venda{padding:10px 18px;margin:10px 0;border-radius:14px}
+#tela-vendas .total-venda .valor-grande{font-size:1.7rem}
+#tela-vendas #vTotal .grade{gap:10px;margin-bottom:10px !important}
+#tela-vendas #vTotal .cartao-num{padding:10px 14px !important;border-radius:14px}
+#tela-vendas #vTotal .cartao-num div[style*="font-size:1.5rem"]{font-size:1.3rem !important}
+@media (min-width:900px){
+  #tela-vendas #vTotal:not(:has(.aviso)):not(:has(p.vermelho)){display:grid;grid-template-columns:1fr 2fr;gap:10px;align-items:stretch;margin:10px 0}
+  #tela-vendas #vTotal:not(:has(.aviso)):not(:has(p.vermelho)) .total-venda{margin:0;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}
+  #tela-vendas #vTotal:not(:has(.aviso)):not(:has(p.vermelho)) .grade{margin:0 !important}
+  #tela-vendas #vTotal:not(:has(.aviso)):not(:has(p.vermelho)) > p{grid-column:1/-1;margin:0}
+}
+#tela-vendas #vDetalhes .btn-grande{padding:12px 22px;font-size:1.1rem;border-radius:14px}
+#tela-vendas #vDetalhes .acoes{margin-top:8px}
 .meta-linha{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
 /* Início mais compacto (mesma estrutura), para caber na tela do notebook sem rolar */
 #tela-inicio .card{padding:16px 20px;margin-bottom:12px}
@@ -1843,12 +1877,12 @@ function blocoEncomenda(p){
     <h3 style="margin-top:0">👗 Custo desta encomenda</h3>${escolha}
     ${p.avulsa?`<div class="linha"><div class="campo"><label for="vaNome">Nome da peça</label><input id="vaNome" value="${esc(venda.avulsa.name)}" placeholder="Ex.: Vestido midi"></div>
       <div class="campo"><label for="vaTam">Tamanho</label><input id="vaTam" value="${esc(venda.avulsa.size)}" placeholder="Ex.: M"></div></div>
-      <div class="campo"><label>O que é?</label><div class="chips">${CATEGORIAS_REVENDA.map(k=>`<button type="button" class="chip ${venda.avulsa.category===k.v?'sel':''}" data-avcat="${k.v}" style="min-width:80px;padding:8px 10px">${ICONES[k.v]}${k.t}</button>`).join('')}</div></div>`:''}
+      <div class="campo"><label>O que é?</label><div class="chips chips-cat">${CATEGORIAS_REVENDA.map(k=>`<button type="button" class="chip ${venda.avulsa.category===k.v?'sel':''}" data-avcat="${k.v}" style="min-width:80px;padding:8px 10px">${ICONES[k.v]}${k.t}</button>`).join('')}</div></div>`:''}
     <p class="dica" style="margin-top:0">O frete muda a cada compra. Coloque os valores <b>desta</b> encomenda para saber o custo de verdade.</p>
-    <div class="campo"><label for="vCusto">Quanto você paga ao fornecedor por cada peça</label><div class="dinheiro"><span>R$</span><input id="vCusto" inputmode="decimal" value="${esc(venda.custoPeca)}"></div></div>
-    <div class="linha"><div class="campo"><label for="vFrete">Frete desta compra</label><div class="dinheiro"><span>R$</span><input id="vFrete" inputmode="decimal" value="${esc(venda.frete)}" placeholder="0,00"></div></div>
-      <div class="campo"><label for="vPecasFrete">Quantas peças vieram nesse frete</label><input id="vPecasFrete" inputmode="numeric" value="${esc(venda.pecasFrete)}"></div></div>
-    ${p.avulsa?`<div class="campo"><label for="vaLucro">Quanto quer ganhar a mais (%)</label><input id="vaLucro" inputmode="decimal" value="${esc(venda.avulsa.profit)}"></div>`:''}
+    <div class="linha linha-enc"><div class="campo"><label for="vCusto">Preço de cada peça no fornecedor</label><div class="dinheiro"><span>R$</span><input id="vCusto" inputmode="decimal" value="${esc(venda.custoPeca)}"></div></div>
+      <div class="campo"><label for="vFrete">Frete desta compra</label><div class="dinheiro"><span>R$</span><input id="vFrete" inputmode="decimal" value="${esc(venda.frete)}" placeholder="0,00"></div></div>
+      <div class="campo"><label for="vPecasFrete">Peças nesse frete</label><input id="vPecasFrete" inputmode="numeric" value="${esc(venda.pecasFrete)}"></div>
+    ${p.avulsa?`<div class="campo"><label for="vaLucro">Ganhar a mais (%)</label><input id="vaLucro" inputmode="decimal" value="${esc(venda.avulsa.profit)}"></div>`:''}</div>
     <div id="vEncomendaRes">${resultadoEncomendaHTML(p)}</div>
     ${p.avulsa?`<label style="display:flex;gap:10px;align-items:center;font-weight:700;margin-top:10px"><input type="checkbox" id="vGuardar" ${venda.guardarAvulsa?'checked':''} style="width:24px;height:24px;accent-color:var(--vinho)"> Guardar esta peça em Meus preços para vender de novo</label>`:''}
   </div>`;
