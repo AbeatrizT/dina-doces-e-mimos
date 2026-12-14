@@ -1,0 +1,60 @@
+DINA — DOCES & MIMOS · versão para instalar (aplicativo)
+===========================================================
+
+O QUE TEM NESTA PASTA
+- index.html ............ o programa (o mesmo de sempre)
+- manifest.webmanifest .. nome, cores e ícones do aplicativo
+- sw.js ................. faz o programa abrir sem internet e avisa quando há versão nova
+- icon-*.png / apple-touch-icon.png ... ícones
+
+Todos os arquivos precisam ficar JUNTOS, na mesma pasta.
+Abrir o index.html com dois cliques NÃO instala: o navegador só oferece
+"Instalar" quando o programa é aberto por um link (https).
+
+
+1) PUBLICAR NO GITHUB PAGES (grátis)
+------------------------------------
+1. No GitHub, crie um repositório novo, por exemplo: dina
+   (no plano grátis o GitHub Pages exige repositório público.
+    ATENÇÃO: as fotos da Dina estão dentro do programa e ficam visíveis
+    para quem tiver o link. Os DADOS dela — preços, vendas, clientes —
+    NÃO vão para o GitHub: ficam só no aparelho dela.)
+2. "Add file" > "Upload files" > arraste TODOS os arquivos desta pasta > "Commit changes".
+3. Settings > Pages > Source: "Deploy from a branch" > Branch: main / (root) > Save.
+4. Em 1 ou 2 minutos o link fica pronto:
+      https://SEU-USUARIO.github.io/dina/
+
+Alternativa sem GitHub: https://app.netlify.com/drop  — arraste a pasta inteira e ele gera um link.
+
+
+2) INSTALAR NO NOTEBOOK DA DINA
+-------------------------------
+1. Abra o link no Google Chrome ou no Microsoft Edge.
+2. Na tela Início aparece o aviso "Coloque o programa no computador" > botão "Instalar".
+   (Ou clique no ícone de instalar no fim da barra de endereço.)
+3. Pronto: o ícone da Dina aparece na área de trabalho / menu Iniciar.
+   Depois disso abre pelo ícone, em janela própria, e funciona SEM internet.
+
+No celular Android: abra o mesmo link no Chrome > menu (⋮) > "Instalar app".
+
+
+3) LEVAR OS DADOS DO HTML ANTIGO PARA O APLICATIVO  (fazer uma única vez)
+-----------------------------------------------------------------------
+Os dados NÃO passam sozinhos de um para o outro.
+1. No programa antigo (o arquivo index.html que ela usava): Cópia > "Guardar cópia agora".
+2. No aplicativo instalado: Cópia > "Recuperar de um arquivo" > escolha o arquivo copia_dina_….json.
+3. Confira as vendas e os preços. A partir daí, use só o aplicativo.
+
+
+4) COMO MANDAR MELHORIAS
+------------------------
+Substitua no repositório os arquivos novos (principalmente index.html e sw.js).
+Na próxima vez que a Dina abrir o programa com internet, aparece:
+   "Tem uma versão nova do programa — Atualizar agora".
+Os dados dela continuam iguais.
+
+
+IMPORTANTE
+- Continue fazendo a cópia de segurança toda semana (tela Cópia).
+  Se o navegador for limpo ou o notebook estragar, a cópia é o que salva os dados.
+- Notebook e celular NÃO se sincronizam: cada aparelho tem os próprios dados.
