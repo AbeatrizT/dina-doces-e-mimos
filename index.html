@@ -299,6 +299,38 @@ hr{border:none;border-top:2px dashed var(--borda);margin:16px 0}
 .pi-bt .btn{padding:8px 14px;font-size:.98rem;border-radius:12px}
 @media (max-width:1000px){ .pi{grid-template-columns:52px minmax(0,1fr) auto auto} .pi-bt{grid-column:1/-1;justify-content:flex-end} }
 @media (max-width:600px){ .pi{grid-template-columns:44px minmax(0,1fr) minmax(0,1fr);gap:8px 10px} .pi .ic{width:44px;height:44px} .pi-nome{grid-column:2/-1} .pi-num:nth-of-type(3){grid-column:2} .pi-bt{grid-column:1/-1} .pi-bt .btn{flex:1} }
+.din-topo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:2px 0 12px}
+.din-topo h1{margin:0;font-size:1.55rem}
+.din-topo .mes-nav{margin:0 auto}
+.din-topo .mes-nav button{width:40px;height:40px;font-size:1.2rem}
+.din-topo .mes-nav b{font-size:1.15rem;min-width:180px}
+.din-topo .btn{padding:8px 14px;font-size:.95rem}
+.din3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.din3 .cartao-num{padding:14px 18px}
+.din3 .valor-grande{font-size:2rem;margin:4px 0}
+.din2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:10px}
+.din2 .card{margin:0;padding:14px 18px}
+.din2 h2{font-size:1.15rem;margin:0 0 10px}
+.din-lemb{display:flex;flex-direction:column;gap:8px}
+.din-lemb h2{margin-bottom:2px !important}
+.din-lemb .aviso{margin:0;padding:8px 12px;font-size:.96rem;flex-wrap:nowrap}
+.din-lemb .aviso span{flex:1}
+.din-lemb .aviso .btn{white-space:nowrap}
+.din-lemb .av-vazio{flex:1}
+.link-btn{background:none;border:none;color:var(--vinho);font-weight:800;text-decoration:underline;cursor:pointer;padding:6px 0 0;font-size:.95rem}
+.din-meta-edit{margin-top:8px;max-width:420px}
+.din-mais-t{margin:6px 2px 6px;color:var(--cinza);font-size:.95rem}
+#tela-dinheiro .din-mais{display:flex;flex-wrap:wrap;gap:8px}
+.din-top{padding:14px 18px;margin-bottom:10px}
+.din-top h2{font-size:1.15rem;margin:0 0 8px}
+.din-top .bp{margin-bottom:6px}
+@media (max-height:899px), (max-width:760px){ .din-top{display:none} }
+@media (min-height:900px) and (min-width:761px){ .din-top-btn{display:none} }
+#tela-dinheiro details.mais{margin:0;padding:0;flex:1 1 180px;border-radius:14px}
+#tela-dinheiro details.mais summary{padding:10px 14px;font-size:.98rem}
+#tela-dinheiro details.mais[open]{flex-basis:100%;order:-1;padding-bottom:12px}
+#tela-dinheiro details.mais > *:not(summary){margin-left:16px;margin-right:16px}
+@media (max-width:900px){ .din3,.din2{grid-template-columns:1fr} .din-topo .mes-nav{margin:0} }
 .meta-linha{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
 /* Início mais compacto (mesma estrutura), para caber na tela do notebook sem rolar */
 #tela-inicio .card{padding:16px 20px;margin-bottom:12px}
@@ -742,8 +774,9 @@ details.mais[open]{padding-bottom:16px}
 
 <!-- ======================== MEU DINHEIRO ======================== -->
 <section class="tela" id="tela-dinheiro">
-  <div class="titulo-tela"><div><h1>Meu dinheiro</h1><p>Quanto você recebeu e quanto é seu de verdade.</p></div><div class="acoes" style="margin:0"><button type="button" class="btn btn-claro" data-acao="imprimir-resumo">📄 Resumo do mês (PDF)</button><button type="button" class="btn btn-claro" data-acao="jpg-resumo">🖼 Resumo em imagem</button></div></div>
-  <div class="mes-nav" style="margin-bottom:16px"><button type="button" data-acao="mes" data-d="-1">‹</button><b id="dMes"></b><button type="button" data-acao="mes" data-d="1">›</button></div>
+  <div class="titulo-tela din-topo"><h1>Meu dinheiro</h1>
+    <div class="mes-nav"><button type="button" data-acao="mes" data-d="-1" aria-label="Mês anterior">‹</button><b id="dMes"></b><button type="button" data-acao="mes" data-d="1" aria-label="Próximo mês">›</button></div>
+    <div class="acoes" style="margin:0"><button type="button" class="btn btn-claro" data-acao="imprimir-resumo">📄 PDF</button><button type="button" class="btn btn-claro" data-acao="jpg-resumo">🖼 Imagem</button></div></div>
   <div id="resumoDinheiro"></div>
 </section>
 
@@ -2228,58 +2261,63 @@ function telaDinheiro(){
   $('#dMes').textContent=mesTitulo(mesVer);
   const m=resumoMes(mesVer), meta=numero(D.config.goal), mesTxt=MESES[Number(mesVer.slice(5,7))-1], caixaHoje=saldoCaixa();
   let html='';
-  /* 1. Para onde foi o dinheiro das vendas */
-  if(!(m.entrou>0.004)){
-    html+=`<div class="card vazio"><h2>Nenhum dinheiro recebido em ${mesTxt}</h2><p>Quando você anotar vendas, aqui aparece para onde vai o dinheiro.</p><button type="button" class="btn btn-rosa btn-grande" data-ir="vendas">Anotar uma venda</button></div>`;
+  /* 1. Os três números principais */
+  const ambos=m.porAtividade.doces>0.004 && m.porAtividade.revenda>0.004;
+  html+=`<div class="din3">
+    <div class="cartao-num"><div class="l">💵 Você recebeu em ${mesTxt}</div><div class="valor-grande">${reais(m.entrou)}</div>
+      <div class="cinza">${ambos?`🍰 ${reais(m.porAtividade.doces)} · 👗 ${reais(m.porAtividade.revenda)}`:(m.entrou>0.004?'das suas vendas':'nenhuma venda recebida ainda')}</div></div>
+    <div class="cartao-num" style="background:#fff8e8;border-color:#f1dca8"><div class="l">🧺 Dinheiro do caixa</div><div class="valor-grande" style="color:#8a5a00">${reais(caixaHoje)}</div>
+      <div class="cinza"><b>Não gaste:</b> é para comprar material</div></div>
+    <div class="cartao-num destaque"><div class="l">💗 Seu dinheiro</div><div class="valor-grande">${reais(m.livreSobra)}</div>
+      <div><b>Pode gastar</b> como quiser</div></div>
+  </div>`;
+  /* 2. Meta + lembretes, lado a lado */
+  let metaHtml=`<div class="card din-meta"><h2>🎯 Meta do mês</h2>`;
+  if(meta>0){
+    const falta=meta-m.livreSobra, pct=Math.min(100,Math.max(0,m.livreSobra/meta*100));
+    const melhor=D.produtos.map(p=>{ const r=calcular(p); return r.ok&&numero(p.price)? {p, sob:dividir(ganhoNoPreco(r,numero(p.price)).renda).livre}:null; }).filter(x=>x&&x.sob>0).sort((a,b)=>b.sob-a.sob)[0];
+    metaHtml+=`<div class="meta-linha" style="margin-top:0"><span>Você já tem <b>${reais(Math.max(0,m.livreSobra))}</b> de <b>${reais(meta)}</b></span><b style="color:var(--vinho)">${Math.round(pct)}%</b></div>
+      <div class="barra" style="height:18px"><span style="width:${pct}%"></span></div>
+      ${falta<=0?'<p class="verde" style="font-size:1.15rem;margin:8px 0 0"><b>🎉 Parabéns! Meta alcançada!</b></p>'
+        :`<p style="margin:8px 0 0">Faltam <b>${reais(falta)}</b>.${melhor?` É como vender mais <b>${Math.ceil(falta/melhor.sob)} ${esc(melhor.p.name)}</b>.`:''}</p>`}
+      <button type="button" class="link-btn" data-acao="mudar-meta">Mudar a meta</button>
+      <div class="linha din-meta-edit" hidden><div class="dinheiro"><span>R$</span><input id="dMeta" inputmode="decimal" value="${campo(meta)}"></div><button type="button" class="btn btn-vinho" data-acao="salvar-meta" style="flex:0 0 auto">Salvar</button></div>`;
   } else {
+    metaHtml+=`<p style="margin-top:0">Quanto você quer ganhar por mês? Coloque um valor e acompanhe aqui.</p>
+      <div class="linha"><div class="dinheiro"><span>R$</span><input id="dMeta" inputmode="decimal" placeholder="Ex.: 1000"></div><button type="button" class="btn btn-vinho" data-acao="salvar-meta" style="flex:0 0 auto">Salvar meta</button></div>`;
+  }
+  metaHtml+=`</div>`;
+  const lemb=[];
+  if(totalAReceber()>0.004) lemb.push(`<div class="aviso rosa"><span>📝 Ainda vão te pagar <b>${reais(totalAReceber())}</b> (fiado).</span><button type="button" class="btn btn-vinho btn-pequeno" data-ir="receber">Ver</button></div>`);
+  if(bolsoPendente()>0.004) lemb.push(`<div class="aviso amarelo"><span>💼 Você pôs <b>${reais(bolsoPendente())}</b> do seu salário/bolso no negócio.${caixaHoje>0.004?` Já pode pegar de volta do caixa.`:' Pega de volta quando entrar dinheiro.'}</span>${caixaHoje>0.004?`<button type="button" class="btn btn-vinho btn-pequeno" data-acao="devolver">Pegar de volta</button>`:''}</div>`);
+  if(m.livre<0 && m.entrou>0.004) lemb.push(`<div class="aviso vermelho"><span>⚠ Neste mês as vendas não pagaram nem o material. Reveja os preços.</span></div>`);
+  if(caixaHoje<-0.004) lemb.push(`<div class="aviso vermelho"><span>O caixa ficou negativo porque alguma venda foi apagada depois de usar o dinheiro.</span></div>`);
+  html+=`<div class="din2">${metaHtml}<div class="card din-lemb"><h2>🔔 Lembretes</h2>${lemb.length?lemb.join(''):'<div class="av-vazio">✅ Tudo certo com o seu dinheiro.</div>'}</div></div>`;
+  /* 3. Mais detalhes (fechados, para quem quiser ver) */
+  if(m.entrou>0.004){
     const partes=[
-      {v:m.caixa, cor:'#e0a24a', t:'vai para o <b>caixa</b>, para comprar material e mercadoria de novo'},
-      {v:m.taxas,    cor:'#b9a7ad', t:'ficou com a <b>maquininha</b> de cartão'},
-      {v:Math.max(0,m.livre), cor:'#2f8a57', t:`é <b>seu</b> ${m.trabalho?`(pelo seu trabalho e lucro)`:''}`}
+      {v:m.caixa, cor:'#e0a24a', t:'foi para o <b>caixa</b> (para comprar material de novo)'},
+      {v:m.taxas, cor:'#b9a7ad', t:'ficou com a <b>maquininha</b> de cartão'},
+      {v:Math.max(0,m.livre), cor:'#2f8a57', t:'é <b>seu</b>'}
     ].filter(x=>x.v>0.004);
     const totalBarra=soma(partes,x=>x.v)||1;
-    html+=`<div class="card">
-      <p style="font-size:1.25rem;margin-top:0">Em <b>${mesTxt}</b> você recebeu <b class="verde" style="font-size:1.5rem">${reais(m.entrou)}</b>.</p>
-      ${m.porAtividade.doces>0.004 && m.porAtividade.revenda>0.004?`<p style="margin-top:-6px">🍰 Doces: <b>${reais(m.porAtividade.doces)}</b> &nbsp;·&nbsp; 👗 Roupas e acessórios: <b>${reais(m.porAtividade.revenda)}</b></p>`:''}
-      <p style="margin-bottom:6px"><b>Desse dinheiro:</b></p>
+    html+=`<details class="card mais"><summary>📊 Para onde foi o dinheiro</summary>
       <div class="pilha">${partes.map(x=>`<span style="width:${x.v/totalBarra*100}%;background:${x.cor}"></span>`).join('')}</div>
       <ul class="legenda-dinheiro">${partes.map(x=>`<li><i style="background:${x.cor}"></i><span><b>${reais(x.v)}</b> ${x.t}</span></li>`).join('')}</ul>
-      ${m.livre<0?`<div class="aviso vermelho"><span>⚠ Neste mês as vendas não pagaram nem o material. Reveja os preços em <b>Meus preços</b>.</span></div>`:''}
-    </div>`;
+      ${m.gExtra>0.004?`<p class="dica">Em ${mesTxt} você tirou ${reais(m.gExtra)} do seu bolso para comprar material.</p>`:''}
+    </details>`;
+    const porDoce={}; m.v.forEach(x=>{ const o=porDoce[x.nome]=porDoce[x.nome]||{n:0,entrou:0}; o.n+=x.qty; o.entrou+=x.total; });
+    const lista=Object.entries(porDoce).sort((a,b)=>b[1].entrou-a[1].entrou), max=Math.max(1,...lista.map(([,o])=>o.entrou));
+    const barrasProd=l=>`<div class="barras-prod">${l.map(([n,o])=>`<div class="bp"><div class="t"><span>${esc(n)} — ${o.n} un</span><span>${reais(o.entrou)}</span></div><div class="barra" style="height:12px"><span style="width:${o.entrou/max*100}%"></span></div></div>`).join('')}</div>`;
+    if(lista.length){
+      /* em tela alta, os mais vendidos já aparecem abertos (preenche o espaço); em tela baixa ficam no botão */
+      html+=`<div class="card din-top"><h2>🏆 O que mais vendeu em ${mesTxt}</h2>${barrasProd(lista.slice(0,5))}</div>`;
+      html+=`<details class="card mais din-top-btn"><summary>🏆 O que mais vendeu</summary>${barrasProd(lista)}</details>`;
+    }
   }
-  /* 2. Os dois potes */
-  html+=`<h2 style="margin:6px 0 10px">Hoje você tem</h2><div class="grade g2">
-    <div class="pote pote-caixa"><div class="pote-ic">🧺</div><div><div class="l">Dinheiro do caixa</div><div class="valor-grande">${reais(caixaHoje)}</div>
-      <div><b>Não gaste.</b> É para comprar ingredientes, embalagens e peças.</div>
-      ${m.caixa||m.gCaixa?`<div class="pequeno" style="margin-top:6px">Em ${mesTxt}: entrou ${reais(m.caixa)}${m.gCaixa?` e você usou ${reais(m.gCaixa)} em compras`:''}.</div>`:''}</div></div>
-    <div class="pote pote-seu"><div class="pote-ic">💗</div><div><div class="l">Seu dinheiro em ${mesTxt}</div><div class="valor-grande">${reais(m.livreSobra)}</div>
-      <div><b>Pode gastar</b> como quiser.</div>
-      ${m.gLivre?`<div class="pequeno" style="margin-top:6px">Em ${mesTxt}: entrou ${reais(m.livre)} e você usou ${reais(m.gLivre)} em compras.</div>`:''}</div></div>
-  </div>
-  ${m.gExtra>0.004?`<div class="aviso amarelo" style="margin-top:14px"><span>➕ Em ${mesTxt} você tirou <b>${reais(m.gExtra)} do seu bolso</b> para comprar material. Esse dinheiro volta quando os doces forem vendidos.</span></div>`:''}
-  ${totalAReceber()>0.004?`<div class="aviso rosa" style="margin-top:14px"><span>📝 Ainda vão te pagar <b>${reais(totalAReceber())}</b> de vendas fiadas. Esse dinheiro entra aqui quando as clientes pagarem.</span><button type="button" class="btn btn-vinho btn-pequeno" data-ir="receber">Ver quem deve</button></div>`:''}
-  ${bolsoPendente()>0.004?`<div class="aviso amarelo" style="margin-top:14px"><span>💼 Você tirou <b>${reais(bolsoPendente())}</b> do seu salário/bolso para o negócio e ainda não pegou de volta.${caixaHoje>0.004?` Já dá para pegar <b>${reais(Math.min(caixaHoje,bolsoPendente()))}</b> do caixa.`:' Quando as clientes pagarem, você pega do caixa.'}</span>${caixaHoje>0.004?`<button type="button" class="btn btn-vinho btn-pequeno" data-acao="devolver">Pegar de volta</button>`:''}</div>`:''}
-  ${caixaHoje<-0.004?`<div class="aviso vermelho" style="margin-top:14px"><span>O caixa ficou negativo porque alguma venda foi apagada depois de usar o dinheiro.</span></div>`:''}`;
-  /* 3. Meta */
-  html+=`<div class="card" style="margin-top:18px;border:2px solid var(--rosa)"><h2>🎯 Minha meta do mês</h2>
-    <p>Quanto você quer de <b>seu dinheiro</b> por mês?</p>
-    <div class="linha" style="max-width:520px"><div class="dinheiro"><span>R$</span><input id="dMeta" inputmode="decimal" value="${meta>0?campo(meta):''}" placeholder="Ex.: 1000"></div><button type="button" class="btn btn-vinho" data-acao="salvar-meta" style="flex:0 0 auto">Salvar meta</button></div>`;
-  if(meta>0){
-    const falta=meta-m.livreSobra;
-    const melhores=D.produtos.map(p=>{ const r=calcular(p); return r.ok&&numero(p.price)? {p, sob:dividir(ganhoNoPreco(r,numero(p.price)).renda).livre}:null; }).filter(x=>x&&x.sob>0).sort((a,b)=>b.sob-a.sob).slice(0,3);
-    html+=`<div class="barra" style="margin-top:16px;height:26px"><span style="width:${Math.min(100,Math.max(0,m.livreSobra/meta*100))}%"></span></div>
-      <p style="font-size:1.1rem">Você já tem <b>${reais(Math.max(0,m.livreSobra))}</b> de <b>${reais(meta)}</b> (${Math.max(0,Math.round(m.livreSobra/meta*100))}%).</p>
-      ${falta<=0?'<p class="verde" style="font-size:1.2rem"><b>🎉 Parabéns! Meta alcançada!</b></p>':`<p style="font-size:1.1rem">Faltam <b>${reais(falta)}</b>.${melhores.length?' Dá mais ou menos:':''}</p>
-      ${melhores.length?`<div class="opcoes-meta">${melhores.map(x=>`<div><b>${Math.ceil(falta/x.sob)}</b> ${esc(x.p.name)}</div>`).join('<span>ou</span>')}</div>`:''}`}`;
-  }
-  html+=`</div>`;
-  /* 4. O que mais vendeu */
-  const porDoce={}; m.v.forEach(x=>{ const o=porDoce[x.nome]=porDoce[x.nome]||{n:0,entrou:0}; o.n+=x.qty; o.entrou+=x.total; });
-  const lista=Object.entries(porDoce).sort((a,b)=>b[1].entrou-a[1].entrou), max=Math.max(1,...lista.map(([,o])=>o.entrou));
-  if(lista.length) html+=`<div class="card"><h2>O que mais vendeu em ${mesTxt}</h2><div class="barras-prod">${lista.map(([n,o])=>`<div class="bp"><div class="t"><span>${esc(n)} — ${o.n} un</span><span>${reais(o.entrou)}</span></div><div class="barra" style="height:16px"><span style="width:${o.entrou/max*100}%"></span></div></div>`).join('')}</div></div>`;
   /* 5. Detalhes (fechados) */
   const L=(t,v,cls)=>`<tr class="${cls||''}"><td>${t}</td><td class="n">${v}</td></tr>`;
-  html+=`<details class="card mais"><summary>🧮 Ver a conta passo a passo</summary>
+  html+=`<details class="card mais"><summary>🧮 A conta passo a passo</summary>
     <table class="conta">
       ${L('Você recebeu das vendas', reais(m.entrou))}
       ${L('− Vai para o caixa', reais(m.caixa),'menos')}
@@ -2296,16 +2334,18 @@ function telaDinheiro(){
     </table>
     <p class="dica">O caixa recebe o custo do material dos doces vendidos e mais ${campo(numero(D.config.reserva),0)}% de reserva, para nunca faltar dinheiro para comprar ingredientes.</p>
   </details>
-  <details class="card mais"><summary>🛒 Compras pagas em ${mesTxt} (${m.g.length})</summary>
+  <details class="card mais"><summary>🛒 Compras pagas (${m.g.length})</summary>
     ${m.g.length?m.g.slice().sort((a,b)=>b.criadoEm.localeCompare(a.criadoEm)).map(x=>`<div class="item" style="padding:10px 14px"><div class="info"><b>${esc(x.nome)}</b> ${x.exemplo?'<span class="selo ex">EXEMPLO</span>':''}<div>${dataBR(x.date)} · ${x.origem==='caixa'&&x.parteExtra>0.004?`🧺 caixa ${reais(x.parteCaixa)} + ➕ bolso ${reais(x.parteExtra)}`:ORIGENS[x.origem]}</div></div><div class="preco"><div class="v" style="font-size:1.2rem">${reais(x.valor)}</div></div><div class="botoes"><button type="button" class="btn btn-perigo btn-pequeno" data-acao="apagar-gasto" data-id="${x.id}">Apagar</button></div></div>`).join('')
       :'<p class="cinza">Nenhuma compra paga anotada. Quando anotar uma compra em <b>Compras</b>, o programa pergunta com qual dinheiro você pagou.</p>'}
   </details>
-  <details class="card mais"><summary>⚙ Quanto guardar de reserva no caixa (${campo(numero(D.config.reserva),0)}%)</summary>
+  <details class="card mais" id="dReserva"><summary>⚙ Reserva do caixa (${campo(numero(D.config.reserva),0)}%)</summary>
     <p>A reserva é uma parte do que sobra que fica no caixa, para emergências, aumento de preços ou comprar formas novas.</p>
     <div class="chips">${[0,10,20,30].map(v=>`<button type="button" class="chip ${numero(D.config.reserva)===v?'sel':''}" data-reserva="${v}">${v}%<small>${v===0?'nada':v===10?'recomendado':v===20?'mais segura':'para crescer'}</small></button>`).join('')}</div>
   </details>`;
+  { let top=''; html=html.replace(/<div class="card din-top">[\s\S]*?<\/div><\/div><\/div>(?=<details)/, t=>{ top=t; return ''; });
+    const k=html.indexOf('<details'); if(k>=0) html=html.slice(0,k)+top+'<p class="din-mais-t">Quer ver mais detalhes? Toque num deles para abrir:</p><div class="din-mais">'+html.slice(k)+'</div>'; }
   $('#resumoDinheiro').innerHTML=html;
-  if(abrirDetalhe){ const d=$$('#resumoDinheiro details.mais')[2]; if(d) d.open=true; abrirDetalhe=false; }
+  if(abrirDetalhe){ const d=$('#dReserva'); if(d) d.open=true; abrirDetalhe=false; }
 }
 let abrirDetalhe=false;
 /* Quanto o caixa mudou nos meses depois do mês escolhido (para mostrar o saldo de meses passados) */
@@ -2679,14 +2719,15 @@ const ACOES={
     }
     if(tipo==='revenda') abrirEditor(novoRascunhoRevenda(),'Preço de uma peça nova'); else abrirEditor(novoRascunho(),'Montar preço de um doce novo'); },
   'continuar-rascunho':()=>{ const r=ed||lerRascunho(); if(r) abrirEditor(r, r.titulo||tituloRascunho(r)); },
-  'descartar-rascunho':async ()=>{ if(!await confirmar('Apagar o que você escreveu neste doce e começar de novo? (Os doces já salvos não mudam.)')) return; localStorage.removeItem(CHAVE+'_rascunho'); ed=null; if(telaAtual==='editor'){ const rev=ed&&ed.atividade==='revenda'; abrirEditor(rev?novoRascunhoRevenda():novoRascunho(), rev?'Preço de uma peça nova':'Montar preço de um doce novo'); } else telaProdutos(); },
+  'descartar-rascunho':async ()=>{ const rr=lerRascunho()||ed||{}; const pc=rr.atividade==='revenda'; const nm=rr.name?`“${padronizarNome(rr.name)}”`:(pc?'nesta peça':'neste doce');
+    if(!await confirmar(`Apagar o que você escreveu ${rr.name?'em '+nm:nm}? ${pc?'(As peças já salvas não mudam.)':'(Os doces já salvos não mudam.)'}`)) return; localStorage.removeItem(CHAVE+'_rascunho'); ed=null; if(telaAtual==='editor'){ const rev=ed&&ed.atividade==='revenda'; abrirEditor(rev?novoRascunhoRevenda():novoRascunho(), rev?'Preço de uma peça nova':'Montar preço de um doce novo'); } else telaProdutos(); },
   'voltar-produtos':()=>{ guardarRascunho(); if(ed) listaAtiv=ed.atividade||'doces'; ed=null; ir('produtos'); },
   'abrir-produto':async el=>{ const p=produtoPorId(el.dataset.id), r=ed||lerRascunho();
     if(r && r.id===p.id){ abrirEditor(r, r.titulo||tituloRascunho(r)); return; }
-    if(r && rascunhoTemConteudo(r) && !await confirmar(`Você está montando “${r.name||'um doce'}” e ainda não salvou. Abrir “${p.name}” e deixar o outro de lado? (O que não foi salvo será perdido.)`)) return;
+    if(r && rascunhoTemConteudo(r) && !await confirmar(`Você está montando “${r.name||(r.atividade==='revenda'?'uma peça':'um doce')}” e ainda não salvou. Abrir “${p.name}” e deixar o outro de lado? (O que não foi salvo será perdido.)`)) return;
     abrirEditor(paraRascunho(p,false),'Mudar: '+p.name); },
   'copiar-produto':async el=>{ const p=produtoPorId(el.dataset.id), r=ed||lerRascunho();
-    if(r && rascunhoTemConteudo(r) && !await confirmar(`Você está montando “${r.name||'um doce'}” e ainda não salvou. Fazer a cópia e deixar o outro de lado?`)) return;
+    if(r && rascunhoTemConteudo(r) && !await confirmar(`Você está montando “${r.name||(r.atividade==='revenda'?'uma peça':'um doce')}” e ainda não salvou. Fazer a cópia e deixar o outro de lado?`)) return;
     abrirEditor(paraRascunho(p,true),'Novo doce (cópia de '+p.name+')'); aviso('Cópia criada. Mude o que precisar e salve.','ok'); },
   'apagar-produto':el=>apagarProduto(el.dataset.id),
   'salvar-produto':salvarProduto,
@@ -2702,6 +2743,7 @@ const ACOES={
   'ver-pagamentos':el=>verPagamentos(el.dataset.id),
   'apagar-recebimento':async el=>{ const v=D.vendas.find(x=>x.id===el.dataset.v); const r=v&&v.recebimentos.find(x=>x.id===el.dataset.id); if(!r||!await confirmar(`Apagar o pagamento de ${reais(r.valor)} de ${dataBR(r.date)}?`)) return; v.recebimentos.splice(v.recebimentos.indexOf(r),1); salvar(); verPagamentos(v.id); desenhar(); aviso('Pagamento apagado.','ok'); },
   'devolver':abrirDevolucao,
+  'mudar-meta':el=>{ const e=$('.din-meta-edit'); e.hidden=false; el.hidden=true; $('#dMeta').focus(); $('#dMeta').select(); },
   'cal-mes':el=>{ calMes=mudarMes(calMes||mesAtual(), Number(el.dataset.d)); calDia=null; telaReceber(); },
   'confirmar-devolucao':()=>{ const val=numero($('#dvValor').value), max=Math.min(Math.max(0,saldoCaixa()), bolsoPendente());
     if(!(val>0)) return aviso('Diga quanto você pegou.','erro'); if(val>max+0.004) return aviso(`O máximo é ${reais(max)}.`,'erro');
