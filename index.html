@@ -189,6 +189,31 @@ hr{border:none;border-top:2px dashed var(--borda);margin:16px 0}
 }
 #tela-vendas #vDetalhes .btn-grande{padding:12px 22px;font-size:1.1rem;border-radius:14px}
 #tela-vendas #vDetalhes .acoes{margin-top:8px}
+/* A receber: resumo + calendário inteiros na tela */
+#tela-receber .titulo-tela{margin:2px 0 10px} #tela-receber .titulo-tela h1{font-size:1.55rem;margin:0} #tela-receber .titulo-tela p{font-size:1rem}
+#tela-receber .grade.g2:first-child{margin-bottom:12px !important;gap:12px}
+#tela-receber .pote{padding:10px 16px;gap:12px;border-radius:16px}
+#tela-receber .pote-ic{width:46px;height:46px;font-size:1.6rem}
+#tela-receber .pote .l{font-size:.95rem}
+#tela-receber .pote .valor-grande{font-size:1.6rem;margin:0}
+#tela-receber .pote .valor-grande+div{font-size:.92rem}
+#tela-receber .card{padding:14px 20px;margin-bottom:12px}
+#tela-receber .card .titulo-tela h2{font-size:1.2rem}
+#tela-receber .mes-nav button{width:36px;height:36px;font-size:1.1rem}
+#tela-receber .mes-nav b{font-size:1.1rem;min-width:170px}
+#tela-receber .card>p.cinza{margin:0 0 6px;font-size:.95rem}
+#tela-receber .cal{gap:4px}
+#tela-receber .cal-sem{font-size:.78rem}
+#tela-receber .cal-dia{min-height:46px;padding:3px 2px;border-radius:10px}
+#tela-receber .cal-dia .n{font-size:.98rem}
+#tela-receber .cal-dia .v{margin-top:2px}
+#tela-receber .cal-legenda{margin-top:6px;font-size:.82rem}
+@media (min-width:761px) and (max-height:780px){
+  #tela-receber .titulo-tela p{display:none}
+  #tela-receber .cal-dia{min-height:40px;padding:2px}
+  #tela-receber .pote-ic{width:40px;height:40px;font-size:1.4rem}
+  #tela-receber .pote .valor-grande{font-size:1.45rem}
+}
 .meta-linha{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
 /* Início mais compacto (mesma estrutura), para caber na tela do notebook sem rolar */
 #tela-inicio .card{padding:16px 20px;margin-bottom:12px}
