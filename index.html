@@ -269,6 +269,20 @@ hr{border:none;border-top:2px dashed var(--borda);margin:16px 0}
   #tela-ajustes .campos2 .campo:has(#aMeta){grid-column:1/-1}
   #tela-ajustes .pequenos .acoes{flex-wrap:nowrap}
 }
+@media (min-width:761px){
+  #tela-inicio.ativa{display:flex;flex-direction:column;height:calc(100vh - 64px - 36px);min-height:0}
+  #tela-inicio>*{flex:none}
+  #tela-inicio .avisos-card{flex:1 1 auto;min-height:96px;margin:0}
+  #avisosInicio{max-height:none !important}
+}
+.avisos-card{display:flex;flex-direction:column;padding:12px 16px !important}
+.av-titulo{font-weight:800;color:var(--vinho);font-size:1.08rem;margin-bottom:8px}
+.av-titulo span{color:var(--cinza);font-weight:700;font-size:.95rem}
+#avisosInicio{flex:1;min-height:0;max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:2px}
+#tela-inicio #avisosInicio .aviso{margin:0;padding:6px 10px;font-size:.94rem;border-radius:12px;gap:8px;flex-wrap:nowrap}
+#tela-inicio #avisosInicio .aviso span{flex:1;min-width:0}
+#tela-inicio #avisosInicio .aviso .btn{padding:5px 10px;font-size:.86rem;white-space:nowrap;margin-left:auto}
+.av-vazio{flex:1;display:grid;place-items:center;color:#1c5a37;background:var(--verde-claro);border-radius:12px;font-weight:700;padding:10px;text-align:center}
 .meta-linha{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
 /* Início mais compacto (mesma estrutura), para caber na tela do notebook sem rolar */
 #tela-inicio .card{padding:16px 20px;margin-bottom:12px}
@@ -550,14 +564,18 @@ details.mais[open]{padding-bottom:16px}
       <p style="font-size:1.15rem;margin-top:8px">O que vamos fazer hoje? <span class="coracao">♥</span></p>
     </div>
   </div>
-  <div id="avisoInstalar"></div>
-  <div id="avisosInicio"></div>
+  <div id="avisoInstalar" hidden></div>
+  <div id="comecarInicio"></div>
   <div class="atalhos" style="margin-bottom:18px">
     <button type="button" class="atalho" data-ir="produtos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg><span>Montar um preço<small>Doces, roupas, bolsas e sapatos</small></span></button>
     <button type="button" class="atalho" data-ir="vendas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Anotar uma venda<small>Vendeu? Anote aqui</small></span></button>
     <button type="button" class="atalho" data-ir="dinheiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.3 1.7 3 2 3 .8 3 2-1.3 2-3 2c-1.4 0-2.5-.5-3-1.5M12 6v12"/></svg><span>Ver quanto ganhei<small>Resumo do mês</small></span></button>
   </div>
   <div id="resumoInicio"></div>
+  <div class="card avisos-card">
+    <div class="av-titulo">🔔 Avisos <span id="contAvisos"></span></div>
+    <div id="avisosInicio"></div>
+  </div>
 </section>
 
 <!-- ======================== MEUS PREÇOS (lista) ======================== -->
@@ -1479,8 +1497,10 @@ function situacaoCopia(){
 let verTodosAvisos=false;
 function telaInicio(){
   const av=mensagensInicio.map(m=>`<div class="aviso ${m.t}"><span>${m.m}</span></div>`);
+  if(pedidoInstalar && !instalado()) av.push(`<div class="aviso rosa"><span>💻 <b>Coloque o programa no computador</b>, com ícone próprio.</span><button type="button" class="btn btn-vinho btn-pequeno" data-acao="instalar">Instalar</button></div>`);
+  $('#comecarInicio').innerHTML='';
   if(!D.compras.length && !D.produtos.length){
-    av.push(`<div class="card" style="text-align:center"><h2>Bem-vinda! Vamos começar?</h2>
+    $('#comecarInicio').innerHTML=(`<div class="card" style="text-align:center"><h2>Bem-vinda! Vamos começar?</h2>
       <p style="font-size:1.1rem"><b>1.</b> Anote suas <b>compras</b> (farinha, chocolate, embalagens…)<br><b>2.</b> Monte o <b>preço</b> de cada doce<br><b>3.</b> Anote as <b>vendas</b> e veja quanto ganhou</p>
       <div class="acoes" style="justify-content:center"><button type="button" class="btn btn-vinho btn-grande" data-ir="compras">Começar pelas compras</button><button type="button" class="btn btn-claro btn-grande" data-acao="exemplo">Ver um exemplo pronto</button></div></div>`);
   }
@@ -1495,11 +1515,9 @@ function telaInicio(){
     if(numero(p.price) < r.material) av.push(`<div class="aviso vermelho"><span>⚠ <b>${esc(p.name)}</b>: com o preço de ${reais(numero(p.price))} você está <b>perdendo dinheiro</b> (o material custa ${reais(r.material)}).</span><button type="button" class="btn btn-vinho btn-pequeno" data-acao="abrir-produto" data-id="${p.id}">Rever preço</button></div>`);
     else if(p.custoQuandoSalvou && r.total > p.custoQuandoSalvou*1.02) av.push(`<div class="aviso amarelo"><span>📈 O custo do <b>${esc(p.name)}</b> subiu de ${reais(p.custoQuandoSalvou)} para ${reais(r.total)}. Que tal rever o preço?</span><button type="button" class="btn btn-vinho btn-pequeno" data-acao="abrir-produto" data-id="${p.id}">Rever preço</button></div>`);
   });
-  /* Muitos avisos: mostra os 2 primeiros e esconde o resto atrás de um botão (para caber na tela) */
-  const LIM=2, extras=av.length-LIM;
-  $('#avisosInicio').innerHTML = extras>1 && !verTodosAvisos
-    ? av.slice(0,LIM).join('')+`<button type="button" class="mais-avisos" data-acao="mais-avisos">🔔 Ver mais ${extras} avisos ▾</button>`
-    : av.join('')+(extras>1?`<button type="button" class="mais-avisos" data-acao="mais-avisos">Mostrar menos ▴</button>`:'');
+  /* Quadro fixo de avisos: sempre aparece; sem avisos mostra "tudo em dia" */
+  $('#contAvisos').textContent = av.length ? `(${av.length})` : '';
+  $('#avisosInicio').innerHTML = av.length ? av.join('') : `<div class="av-vazio">✅ Tudo em dia! Nenhum aviso por enquanto.</div>`;
   const m=resumoMes(mesAtual()), meta=numero(D.config.goal);
   $('#resumoInicio').innerHTML = D.vendas.length||D.produtos.length ? `<div class="card"><h2>Este mês (${mesNome(mesAtual())})</h2>
     <div class="grade g3">
@@ -2792,6 +2810,7 @@ function mostrarAtualizacao(){
   b.hidden=false;
 }
 ACOES['instalar']=instalar;
+const _mi=mostrarInstalar; mostrarInstalar=function(){ _mi(); if($('#tela-inicio.ativa')) telaInicio(); };
 ACOES['mais-avisos']=()=>{ verTodosAvisos=!verTodosAvisos; telaInicio(); };
 ACOES['atualizar-app']=()=>{ if(novaVersao) novaVersao.postMessage('atualizar'); };
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); pedidoInstalar=e; mostrarInstalar(); });
