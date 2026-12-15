@@ -331,6 +331,10 @@ hr{border:none;border-top:2px dashed var(--borda);margin:16px 0}
 #tela-dinheiro details.mais[open]{flex-basis:100%;order:-1;padding-bottom:12px}
 #tela-dinheiro details.mais > *:not(summary){margin-left:16px;margin-right:16px}
 @media (max-width:900px){ .din3,.din2{grid-template-columns:1fr} .din-topo .mes-nav{margin:0} }
+.margem{margin:6px 0 4px;padding:7px 10px;border-radius:10px;font-size:.92rem;line-height:1.35}
+.m-boa{background:#e8f5ec;color:#1c5a37}
+.m-baixa{background:#fff4dc;color:#7a5200}
+.m-ruim{background:#fde8e8;color:#9b1c1c}
 .meta-linha{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px}
 /* Início mais compacto (mesma estrutura), para caber na tela do notebook sem rolar */
 #tela-inicio .card{padding:16px 20px;margin-bottom:12px}
@@ -1250,7 +1254,7 @@ const UNID={kg:{t:'mass',f:1000,n:'kg'},g:{t:'mass',f:1,n:'g'},L:{t:'vol',f:1000
 const UNID_TIPO={mass:['g','kg'],vol:['ml','L'],un:['un']};
 const PAGAMENTOS=['Dinheiro','PIX','Cartão','Fiado'];
 const FORMAS=['Dinheiro','PIX','Cartão'];   // formas de receber dinheiro (entrada e parcelas)
-const LUCROS=[{v:30,t:'30%',s:'pouco'},{v:50,t:'50%',s:'bom'},{v:70,t:'70%',s:'muito bom'},{v:100,t:'100%',s:'o dobro'}];
+const LUCROS=[{v:30,t:'30%',s:'pouco'},{v:40,t:'40%',s:'padrão'},{v:50,t:'50%',s:'bom'},{v:70,t:'70%',s:'muito bom'},{v:100,t:'100%',s:'o dobro'}];
 
 /* Ícones das categorias (traço simples, no estilo da marca) */
 const ICONES={
@@ -1436,6 +1440,14 @@ function calcular(p){
   r.ok = r.total>0;
   return r;
 }
+/* Aviso de margem: quanto o preço está acima do custo completo (já descontada a maquininha) */
+function margemHTML(custo, preco, taxa){
+  if(!(custo>0) || !(preco>0)) return '';
+  const lucro=preco*(1-(taxa||0))-custo, m=Math.round(lucro/custo*100);
+  if(lucro<-0.004) return `<div class="margem m-ruim">⚠ Neste preço a margem é <b>negativa (${m}%)</b>: você recebe <b>${reais(-lucro)} a menos</b> do que custa cada um.</div>`;
+  if(m<20) return `<div class="margem m-baixa">📊 Neste preço você usou <b>${m}% de margem</b> — está baixa: ganha só <b>${reais(lucro)}</b> a mais em cada um, além do custo.</div>`;
+  return `<div class="margem m-boa">📊 Neste preço você usou <b>${m}% de margem</b>: ganha <b>${reais(lucro)}</b> a mais em cada um, além do custo.</div>`;
+}
 /* Quanto sobra vendendo por um preço */
 function ganhoNoPreco(r, preco){
   const taxa=preco*r.taxa;
@@ -1444,7 +1456,9 @@ function ganhoNoPreco(r, preco){
 function redondos(p){
   let a=Math.floor(p)+0.90; if(a<p-1e-9) a+=1;
   const b=Math.ceil(p-1e-9);
-  return [...new Set([a,b,a+1].map(x=>Math.round(x*100)/100))].sort((x,y)=>x-y);
+  /* em preços baixos, arredondar sempre para ,90 muda muito a margem: oferece também o ,50 mais próximo */
+  const c = p<10 ? Math.ceil(p*2-1e-9)/2 : a+1;
+  return [...new Set([a,b,c,a+1].map(x=>Math.round(x*100)/100))].sort((x,y)=>x-y).slice(0,3);
 }
 /* Resumo do mês a partir das vendas anotadas */
 /* ---- Fiado e parcelas ---- */
@@ -1674,7 +1688,7 @@ function salvarPecaCompra(){
   const igual=x=>x.atividade==='revenda' && x.name.toLowerCase()===nome.toLowerCase() && (x.size||'').toLowerCase()===tam.toLowerCase();
   let p=D.produtos.find(igual), nova=!p;
   if(nova){
-    p={id:uid('peca'), criadoEm:agora(), atividade:'revenda', name:nome, category:pecaCat, size:tam, fornecedor:'', custoPeca:pr, frete:fr, pecasFrete:q, outros:0, estoque:0, items:[], packs:[], profit:70, card:false};
+    p={id:uid('peca'), criadoEm:agora(), atividade:'revenda', name:nome, category:pecaCat, size:tam, fornecedor:'', custoPeca:pr, frete:fr, pecasFrete:q, outros:0, estoque:0, items:[], packs:[], profit:40, card:false};
     const r=calcular(p); p.price=redondos(r.sugerido)[0]; p.custoQuandoSalvou=r.total; D.produtos.push(p);
   } else Object.assign(p,{custoPeca:pr, frete:fr, pecasFrete:q, atualizadoEm:agora()});
   p.estoque=Math.round(numero(p.estoque))+q;
@@ -1726,8 +1740,8 @@ function listaCompras(){
    ===================================================================== */
 let ed=null;   // doce ou peça sendo montado (rascunho)
 let listaAtiv='doces';   // qual lista aparece em "Meus preços"
-function novoRascunho(){ return {atividade:'doces', id:null, name:'', category:'panetone', yield:'', size:'', items:[{ref:'',qty:'',unit:'g'}], packs:[], gas:'5', hours:'', hourRate:campo(numero(D.config.hourRate)), profit:'50', card:false, price:''}; }
-function novoRascunhoRevenda(){ return {atividade:'revenda', id:null, name:'', category:'roupa', size:'', fornecedor:'', custoPeca:'', frete:'', pecasFrete:'1', outros:'', estoque:'0', items:[], packs:[], profit:'70', card:false, price:''}; }
+function novoRascunho(){ return {atividade:'doces', id:null, name:'', category:'panetone', yield:'', size:'', items:[{ref:'',qty:'',unit:'g'}], packs:[], gas:'5', hours:'', hourRate:campo(numero(D.config.hourRate)), profit:'40', card:false, price:''}; }
+function novoRascunhoRevenda(){ return {atividade:'revenda', id:null, name:'', category:'roupa', size:'', fornecedor:'', custoPeca:'', frete:'', pecasFrete:'1', outros:'', estoque:'0', items:[], packs:[], profit:'40', card:false, price:''}; }
 function guardarRascunho(){ try{ if(ed) localStorage.setItem(CHAVE+'_rascunho', JSON.stringify(ed)); }catch(e){} }
 function rascunhoTemConteudo(r){ return !!(r && (r.id || (r.name||'').trim() || (r.yield||'')!=='' || (r.custoPeca||'')!=='' || (r.items||[]).some(i=>i.ref||i.qty) || (r.packs||[]).some(i=>i.ref) || (r.hours||'')!=='')); }
 function lerRascunho(){ try{ const r=JSON.parse(localStorage.getItem(CHAVE+'_rascunho')); return rascunhoTemConteudo(r)?r:null; }catch(e){ return null; } }
@@ -1837,6 +1851,7 @@ function resultadoEditor(){
       <div class="redondos">${ops.map(o=>`<button type="button" data-preco="${o}">${reais(o)}</button>`).join('')}</div></div>
     <label for="edPreco">Preço que vou cobrar</label>
     <div class="dinheiro"><span>R$</span><input id="edPreco" data-ed="price" inputmode="decimal" value="${esc(temNumero(ed.price)?ed.price:campo(ops[0]))}"></div>
+    <div id="edMargem"></div>
     <div id="edGanho"></div>
     <button type="button" class="btn btn-verde btn-bloco" data-acao="salvar-produto">✓ Salvar ${rev?'esta peça':'este doce'}</button>`;
   ganhoEditor();
@@ -1847,6 +1862,7 @@ function ganhoEditor(){
   const ops=redondos(r.sugerido), preco=temNumero(ed.price)?numero(ed.price):ops[0];
   $$('.redondos [data-preco]').forEach(b=>b.classList.toggle('sel', Math.abs(Number(b.dataset.preco)-preco)<0.005));
   const g=ganhoNoPreco(r,preco), dv=dividir(g.renda);
+  if($('#edMargem')) $('#edMargem').innerHTML=margemHTML(r.total, preco, r.taxa);
   if(g.renda<0){ $('#edGanho').innerHTML=`<div class="r-alerta"><b>⚠ Com esse preço você perde dinheiro!</b> Só o material custa ${reais(r.material)}.</div>`; posicionarResultado(); return; }
   $('#edGanho').innerHTML=`<div class="r-ganho"><div class="r-caixa">🧺 Vai para o caixa<b>${reais(r.material+dv.reserva)}</b></div><div class="r-seu">💗 Fica para você<b>${reais(dv.livre)}</b></div></div>
     ${g.lucro<0?`<div class="r-alerta">Esse preço <b>não paga todo o seu trabalho</b>.</div>`:''}`;
@@ -1931,7 +1947,7 @@ function salvarRapido(tipo){
 let venda=null;
 let mesVer=null;
 function vendaVazia(){ return {produto:null, qtd:1, preco:'', precoMexido:false, pag:'PIX', cliente:'', data:'', editando:null, entrada:'', formaEntrada:'PIX', parcelas:'2', primeira:somaMeses(hoje(),1),
-  custoPeca:'', frete:'', pecasFrete:'1', daCasa:false, avulsa:{name:'', size:'', category:'roupa', profit:'70'}, guardarAvulsa:false}; }
+  custoPeca:'', frete:'', pecasFrete:'1', daCasa:false, avulsa:{name:'', size:'', category:'roupa', profit:'40'}, guardarAvulsa:false}; }
 venda=vendaVazia();
 /* Doce/peça da venda: o cadastrado ou, se foi apagado, os dados guardados na própria venda */
 function produtoDaVenda(){
@@ -1948,7 +1964,7 @@ function custoEncomenda(p){
   const peca=numero(venda.custoPeca), frete=numero(venda.frete)/n;
   return {peca, frete, sacola, n, material:peca+frete+sacola, fornecedor:peca+frete};
 }
-function sugeridoEncomenda(p){ const c=custoEncomenda(p), lucro=p.avulsa?numero(venda.avulsa.profit):numero(p.profit,70); const tx=p.card?numero(D.config.cardFee)/100:0; return c.material*(1+lucro/100)/(1-tx); }
+function sugeridoEncomenda(p){ const c=custoEncomenda(p), lucro=p.avulsa?numero(venda.avulsa.profit):numero(p.profit,40); const tx=p.card?numero(D.config.cardFee)/100:0; return c.material*(1+lucro/100)/(1-tx); }
 function custosDaVenda(p){
   if(p.atividade==='revenda') return {material:custoEncomenda(p).material, trab:0};
   const v=venda.editando && D.vendas.find(x=>x.id===venda.editando);
@@ -1989,7 +2005,7 @@ function detalhesVenda(){
     <div class="passo"><span class="num">2</span><h2>Quantos e por quanto?</h2></div>
     <div class="linha" style="align-items:flex-start">
       <div class="campo"><label>Quantidade</label><div class="contador"><button type="button" data-acao="menos" aria-label="Menos">−</button><input id="vQtd" inputmode="numeric" value="${venda.qtd}"><button type="button" data-acao="mais" aria-label="Mais">+</button></div></div>
-      <div class="campo"><label for="vPreco">Preço de cada um</label><div class="dinheiro"><span>R$</span><input id="vPreco" inputmode="decimal" value="${esc(venda.preco)}"></div><div class="dica">Fez desconto? Mude aqui.</div></div>
+      <div class="campo"><label for="vPreco">Preço de cada um</label><div class="dinheiro"><span>R$</span><input id="vPreco" inputmode="decimal" value="${esc(venda.preco)}"></div><div id="vMargem"></div><div class="dica">Fez desconto? Mude aqui.</div></div>
     </div>
     ${p.atividade==='revenda'?blocoEncomenda(p):''}
     <div class="passo"><span class="num">3</span><h2>Como pagou?</h2></div>
@@ -2054,6 +2070,7 @@ function totalVenda(){
   const fiado=venda.pag==='Fiado';
   const taxa = fiado ? 0 : taxaDe(tot, venda.pag);
   const mat=q*(r.material||0), sobra=tot-taxa-mat, dv=dividir(sobra);
+  if($('#vMargem')) $('#vMargem').innerHTML=margemHTML((r.material||0)+(r.trab||0), pr, venda.pag==='Cartão'?numero(D.config.cardFee)/100:0);
   let fiadoHtml='';
   if(fiado){
     const e=Math.min(numero(venda.entrada), tot), resto=tot-e, n=Math.max(1,numero(venda.parcelas,1)), vp=resto/n;
